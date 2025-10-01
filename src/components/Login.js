@@ -4,18 +4,25 @@ function Login({ onLogin }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+    setIsSubmitting(true);
+
     try {
-      const res = await fetch("http://127.0.0.1:8000/api//login/", {
+      const API_BASE = process.env.REACT_APP_API_BASE || "http://127.0.0.1:8000";
+      const res = await fetch(`${API_BASE}/api/login/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
 
       if (!res.ok) {
-        setError("Invalid login.");
+        const errData = await res.json().catch(() => null);
+        setError(errData?.detail || "Invalid email or password.");
+        setIsSubmitting(false);
         return;
       }
 
@@ -24,21 +31,28 @@ function Login({ onLogin }) {
       localStorage.setItem("refresh", data.refresh);
       onLogin({ email, token: data.access });
     } catch (err) {
-      setError("Something went wrong.");
+      console.error("Login error:", err);
+      setError("Network error. Make sure the backend is running.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="flex items-center justify-center bg-black text-white">
-      <form onSubmit={handleSubmit} className="bg-white text-black p-8 rounded shadow-md w-80">
+    <div className="flex min-h-screen items-center justify-center bg-black text-white p-4">
+      <form 
+        onSubmit={handleSubmit} 
+        className="bg-white text-black p-8 rounded shadow-md w-full max-w-sm"
+      >
         <h2 className="text-2xl font-bold mb-4">Login</h2>
-        {error && <p className="text-red-500 mb-2">{error}</p>}
+        {error && <p className="text-red-500 mb-2 text-sm">{error}</p>}
         <input
           type="email"
           placeholder="Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           className="w-full p-2 mb-3 border rounded"
+          required
         />
         <input
           type="password"
@@ -46,9 +60,14 @@ function Login({ onLogin }) {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           className="w-full p-2 mb-3 border rounded"
+          required
         />
-        <button type="submit" className="w-full bg-black text-white p-2 rounded hover:bg-gray-800">
-          Login
+        <button 
+          type="submit" 
+          className="w-full bg-black text-white p-2 rounded hover:bg-gray-800 disabled:bg-gray-400"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? "Logging in..." : "Login"}
         </button>
       </form>
     </div>
