@@ -1,23 +1,39 @@
-import logo from './logo.svg';
-import './App.css';
+import { useState } from "react";
+import Login from "./components/Login";
+import Signup from "./components/Signup";
 
 function App() {
+  const [showLogin, setShowLogin] = useState(true);
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div className="min-h-screen flex flex-col items-center justify-center bg-black text-white">
+      <div className="w-full max-w-md">
+        {showLogin ? <Login /> : <Signup onSignup={() => setShowLogin(true)} />}
+
+        <div className="text-center mt-4">
+          {showLogin ? (
+            <p>
+              Dont have an account?{" "}
+              <button
+                onClick={() => setShowLogin(false)}
+                className="text-blue-400 underline"
+              >
+                Sign Up
+              </button>
+            </p>
+          ) : (
+            <p>
+              Already have an account?{" "}
+              <button
+                onClick={() => setShowLogin(true)}
+                className="text-blue-400 underline"
+              >
+                Login
+              </button>
+            </p>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
